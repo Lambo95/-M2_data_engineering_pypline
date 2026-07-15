@@ -1,0 +1,67 @@
+Progetto Finale
+
+ESAME PRATICO: DATA ENGINEERING PIPELINE
+Scenario: Sei un Data Engineer presso "MegaShop". L'azienda ha storici di vendita enormi e il
+vecchio sistema basato su file Excel/CSV non regge più. Devi migrare l'analisi su tecnologie
+Big Data (Spark/Dask) e creare un'architettura dati moderna.
+Requisiti: Python, Pandas, Dask, PySpark, Seaborn/Matplotlib.
+STEP 0: Setup Iniziale
+1. Scarica il file generator.py fornito dal docente ed eseguilo.
+2. Ǫuesto script creerà una cartella ./dataset contenente:
+o transazioni_json/: File di log grezzi delle vendite.
+o transazioni_parquet/: Archivio storico vendite ottimizzato.
+o anagrafiche/: Tabelle Prodotti e Clienti.
+È possibile configurare al suo interno le dimensioni del dataset in base alle
+disponibilità HW della macchina di sviluppo.
+ESERCIZIO 1: Ingestion e Limiti di Memoria (Pandas vs Dask)
+Obiettivo: Leggere file multipli tendendo in conto l’ottimizzazione della RAM
+
+1. Il blocco di Pandas: Prova a leggere tutti i file contenuti nella cartella
+dataset/transazioni_json/ usando Pandas. Noterai che è lento o complesso unire tanti
+file.
+o Task: Scrivi uno script che legge i file JSON uno alla volta (ciclo for), calcola la
+somma della colonna amount per ogni file e stampa il totale generale alla fine.
+2. La soluzione Dask: Utilizza la libreria dask.dataframe.
+o Task: Leggi tutti i file JSON in un colpo solo usando il carattere jolly (*.json).
+o Task: Raggruppa le vendite per payment_type e calcola la media degli importi. 
+Esegui il calcolo con .compute() e stampa il risultato.
+
+------>Aggiunto Lamberto -----> NB. NEI FILE GENERATI (generator.py) NON C'È payment_type, RAGGRUPPO PER REGION
+
+ESERCIZIO 2: Pipeline ETL con PySpark
+
+Obiettivo: Unire fonti dati diverse (Data Warehousing).
+1. Inizializza una SparkSession.
+2. Extract: Carica le tre tabelle principali dalla cartella parquet/:
+
+------>Aggiunto Lamberto -----> NB. NEI FILE GENERATI (generator.py) il timestamp in micro,
+da problemi nell'elaborazione dei parquet con spark, aggiunto script normalize_parquet_timestamps
+
+• Transazioni (transactions_batch_*.parquet)
+• Prodotti (products.parquet)
+• Regioni (regions.parquet)
+3. Transform:
+• Unisci (JOIN) le Transazioni con i Prodotti (su product_id) per avere la categoria.
+• Unisci(JOIN) con le Regioni(su region_id) per avere il nome della regione
+(region_name).
+• Crea un DataFrame finale pulito con: transaction_id, region_name, category, amount,
+year.
+4. Load: Salva il risultato in data_local/processed_sales in formato Parquet, partizionato per
+year.
+
+ESERCIZIO 3: Data Visualization (Reporting)
+Obiettivo: Creare insight visivi per il management.
+1. Partendo dal DataFrame Spark pulito (creato nell'Esercizio 2):
+o Calcola il Fatturato Totale per Categoria (category).
+o Esegui l'azione .toPandas() per portare questo risultato aggregato (che sarà
+piccolo, poche righe) in memoria locale.
+2. Utilizza Seaborn o Matplotlib per generare un Grafico a Barre (Bar Chart) che mostri il
+fatturato per ogni categoria.
+3. Salva il grafico come immagine fatturato_per_categoria.png o mostralo a video.
+
+ESERCIZIO 4 (Bonus): Real-Time Streaming
+Obiettivo: Monitoraggio live.
+1. Crea uno script che ascolta la cartella data_local/json/.
+2. Ogni volta che viene aggiunto un file, lo script deve calcolare in tempo reale il numero
+totale di transazioni per ogni region.
+3. Stampa l'aggiornamento a video (Console Sink).

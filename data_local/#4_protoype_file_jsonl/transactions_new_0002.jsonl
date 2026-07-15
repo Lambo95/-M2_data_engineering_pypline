@@ -1,0 +1,5 @@
+{"transaction_id": 900006, "product_id": 305, "region_id": 1, "amount": 33.20, "year": 2026, "timestamp": "2026-07-15T19:11:00"}
+{"transaction_id": 900007, "product_id": 205, "region_id": 2, "amount": 19.99, "year": 2026, "timestamp": "2026-07-15T19:11:05"}
+{"transaction_id": 900008, "product_id": 101, "region_id": 1, "amount": 55.00, "year": 2026, "timestamp": "2026-07-15T19:11:10"}
+{"transaction_id": 900009, "product_id": 410, "region_id": 3, "amount": 12.49, "year": 2026, "timestamp": "2026-07-15T19:11:15"}
+{"transaction_id": 900010, "product_id": 205, "region_id": 2, "amount": 22.00, "year": 2026, "timestamp": "2026-07-15T19:11:20"}
